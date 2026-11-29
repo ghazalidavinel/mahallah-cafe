@@ -1,4 +1,4 @@
-/* Layout: a full-bleed isometric campus lit by the sun over Gombak. Cafés are open 7:30 AM to 10:00 PM: lit windows when open, shutters down when closed. Terrain runs past every screen edge; the café interior always covers the screen. */
+/* Layout: a full-screen real-time 3D campus (world.js) lit by the sun over Gombak, with the HUD and café interiors in HTML on top. Cafés are open 7:30 AM to 10:00 PM. */
 :root,
 :root[data-scene="day"] {
   --g-lit: #c3df9c;
@@ -223,155 +223,31 @@ body {
   overflow: hidden;
   background: var(--g-edge);
 }
-#world {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  transition: transform 1.1s cubic-bezier(0.65, 0, 0.25, 1);
-}
 .noanim,
 .noanim * {
   transition: none !important;
 }
-#bg {
-  position: absolute;
-  overflow: visible;
-}
-.vig {
+
+/* 3D campus */
+#stage {
   position: fixed;
   inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: var(--vig);
+  z-index: 1;
+  background: #0d1a22;
 }
-.zone {
-  position: absolute;
-  pointer-events: none;
-}
-.bld {
-  position: absolute;
-  width: 130px;
-  height: 125px;
-  pointer-events: auto;
-  cursor: pointer;
-  transition: transform 0.25s;
-}
-.v-cafe .bld {
-  pointer-events: none;
-}
-.bld svg {
-  width: 130px;
-  height: 125px;
-  overflow: visible;
-}
-.v-zone .bld:hover {
-  transform: translateY(-6px);
-}
-.bld:active {
-  transform: translateY(-2px) scale(0.98);
-}
-.bld:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: -2px;
-  border-radius: 12px;
-}
-
-/* zone wayfinding sign (a physical sign: same in both scenes) */
-.sign {
-  position: absolute;
-  left: 50%;
-  top: -112px;
-  transform: translateX(-50%);
-  z-index: 120;
-  pointer-events: none;
-  color: #fbfaf3;
-  padding: 12px 28px 10px;
-  border-radius: 9px;
-  text-align: center;
-  white-space: nowrap;
-  background: linear-gradient(
-    180deg,
-    var(--jkr-hi),
-    var(--jkr) 55%,
-    var(--jkr-lo)
-  );
-  box-shadow:
-    inset 0 0 0 4px var(--jkr),
-    inset 0 0 0 7px var(--rim),
-    0 3px 0 var(--jkr-edge),
-    0 14px 18px rgba(0, 0, 0, 0.26);
-}
-.sign b {
+#stage canvas {
   display: block;
-  font: 800 34px/1 var(--sg);
-  letter-spacing: 0.2px;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: manipulation;
+  outline: none;
 }
-.sign small {
-  display: block;
-  margin-top: 4px;
-  font: 500 14px/1.2 var(--ui);
-  color: #b9c4bd;
-}
-.sign:before,
-.sign:after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 6px;
-  height: 36px;
-  background: linear-gradient(90deg, #9aa39f, #cfd5d1 40%, #6d7672);
-  z-index: -1;
-}
-.sign:before {
-  left: 24%;
-}
-.sign:after {
-  right: 24%;
-}
-
-/* building name plates: constant on-screen size */
-.nm {
-  position: absolute;
-  transform: translateX(-50%);
-  z-index: 100;
+#labels {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--jkr-hi), var(--jkr));
-  color: #fbfaf3;
-  padding: 0.42em 0.85em 0.36em;
-  border-radius: 0.3em;
-  font-family: var(--sg);
-  font: 600 clamp(6px, calc(12px / var(--s, 1)), 15px)/1.25 var(--ui);
-  white-space: nowrap;
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.5s 0.5s;
-  box-shadow:
-    inset 0 0 0 0.12em var(--jkr),
-    inset 0 0 0 0.24em var(--rim),
-    0 0.14em 0 var(--jkr-edge),
-    0 0.3em 0.7em rgba(0, 0, 0, 0.2);
-}
-.nm:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 0.22em;
-  height: 1.1em;
-  margin-left: -0.11em;
-  background: linear-gradient(90deg, #9aa39f, #cfd5d1 45%, #6d7672);
-}
-.nm span {
-  display: block;
-  font-weight: 500;
-  font-size: 0.9em;
-}
-.v-zone .nm {
-  opacity: 1;
-}
-.v-cafe .nm {
-  transition: opacity 0.15s;
+  overflow: hidden;
 }
 .s-open {
   color: var(--s-open);
@@ -379,11 +255,100 @@ body {
 .s-closed {
   color: var(--s-closed);
 }
-.nm .s-open {
-  color: #ffcf73;
+/* café name plates: JKR green with a white rim, on a short post */
+.nm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--jkr-hi), var(--jkr));
+  color: #fbfaf3;
+  padding: 6px 11px 5px;
+  border-radius: 5px;
+  font: 700 13px/1.2 var(--sg);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s;
+  box-shadow:
+    inset 0 0 0 1.5px var(--jkr),
+    inset 0 0 0 3px var(--rim),
+    0 2px 0 var(--jkr-edge),
+    0 6px 12px rgba(0, 0, 0, 0.28);
 }
-.nm .s-closed {
-  color: #f2a895;
+.nm:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 3px;
+  height: 12px;
+  margin-left: -1.5px;
+  background: linear-gradient(90deg, #8d9692, #d3d8d4 45%, #636c68);
+}
+.nm.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nm:hover {
+  filter: brightness(1.1);
+}
+.zbtn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.zbtn.on {
+  pointer-events: auto;
+}
+.zbtn:focus-visible {
+  outline: 3px solid #fbfaf3;
+  outline-offset: 3px;
+}
+/* first load */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 60%, #1d3a33, #0b1716);
+  transition:
+    opacity 0.8s ease,
+    visibility 0s linear 0.8s;
+}
+#load.done {
+  opacity: 0;
+  visibility: hidden;
+}
+#load .pill {
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+#load .fail {
+  display: grid;
+  gap: 6px;
+  max-width: 380px;
+  padding: 16px 18px;
+  line-height: 1.4;
+}
+#load .fail b {
+  font: 800 17px/1.2 var(--sg);
 }
 
 /* HUD */
@@ -567,13 +532,6 @@ button:focus-visible {
 #inter.show .stage {
   transform: none;
   transition: transform 0.95s cubic-bezier(0.16, 0.84, 0.24, 1) 0.38s;
-}
-#fade {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0;
 }
 .vp {
   position: absolute;
@@ -1027,207 +985,6 @@ button:focus-visible {
   font-size: 13.5px;
 }
 
-@keyframes flick {
-  0% {
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.85;
-  }
-  24% {
-    opacity: 0.1;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-.intro .lit {
-  animation: flick 0.9s steps(1, end) backwards;
-  animation-delay: calc(var(--i) * 140ms + 500ms);
-}
-
-/* colour grade: warm sun from the top left by day, cool moonlight by night */
-.grade {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: var(--grade);
-  mix-blend-mode: soft-light;
-}
-/* sky: shaded clouds and a small flock; both move only while scrolling */
-.sky {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-.v-cafe .sky {
-  visibility: hidden;
-  transition: visibility 0s 1.1s;
-}
-.cloud {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-  opacity: var(--cloud-o);
-}
-.cloud svg {
-  display: block;
-  overflow: visible;
-}
-.birds {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 78px;
-  height: 89px;
-  margin: -31px 0 0 -13px;
-  opacity: 0;
-  will-change: transform, opacity;
-  transform-origin: 13px 31px;
-}
-.birds svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.eg,
-[data-scene="night"] .sw,
-[data-scene="night"] .bsh {
-  display: none;
-}
-[data-scene="night"] .eg {
-  display: inline;
-}
-.legs {
-  fill: none;
-  stroke: var(--bird-leg);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-.bw {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flap var(--fd, 1.1s) ease-in-out var(--dl, 0s) infinite;
-  animation-play-state: paused;
-}
-.eg .bw {
-  animation-name: flapSlow;
-}
-.bob {
-  animation: bob 2.4s ease-in-out infinite alternate;
-  animation-play-state: paused;
-}
-.birds.flying .bw,
-.birds.flying .bob {
-  animation-play-state: running;
-}
-/* swallows: three quick beats then a glide; egrets: slow deep beats */
-@keyframes flap {
-  0%,
-  60%,
-  100% {
-    transform: scaleY(1);
-  }
-  10%,
-  30%,
-  50% {
-    transform: scaleY(0.16);
-  }
-  20%,
-  40% {
-    transform: scaleY(1.04);
-  }
-}
-@keyframes flapSlow {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(0.3);
-  }
-}
-@keyframes bob {
-  to {
-    transform: translate(var(--bx), var(--by));
-  }
-}
-@media (max-width: 760px) {
-  .birds {
-    width: 66px;
-    height: 75px;
-    margin: -26px 0 0 -11px;
-    transform-origin: 11px 26px;
-  }
-}
-
-/* small life on the map */
-.steam {
-  position: absolute;
-  left: 43%;
-  top: -2px;
-  width: 22px;
-  height: 40px;
-  pointer-events: none;
-}
-.steam b {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 7px;
-  height: 15px;
-  margin-left: -3px;
-  border-radius: 50%;
-  border: 0 solid rgba(255, 255, 255, 0.85);
-  border-left-width: 2px;
-  opacity: 0;
-  animation: steam 3.2s ease-out infinite;
-  animation-delay: var(--sd);
-}
-.steam b:nth-child(2) {
-  animation-delay: calc(var(--sd) + 1.07s);
-}
-.steam b:nth-child(3) {
-  animation-delay: calc(var(--sd) + 2.13s);
-}
-@keyframes steam {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate(-5px, -30px) rotate(-14deg) scaleY(1.3);
-    opacity: 0;
-  }
-}
-.rip {
-  animation: drift 7s ease-in-out infinite alternate;
-}
-@keyframes drift {
-  to {
-    transform: translateX(9px);
-  }
-}
-.flow {
-  animation: flow 7s linear infinite;
-}
-@keyframes flow {
-  to {
-    stroke-dashoffset: 200;
-  }
-}
-
 /* HUD arrives once; interior lights strike on; kitchen steam */
 .intro .hud > * {
   animation: drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -1392,7 +1149,7 @@ button:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #world,
+  #load,
   .stage,
   #inter,
   .nm,

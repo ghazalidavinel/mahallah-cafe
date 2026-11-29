@@ -14,7 +14,15 @@
       href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="app.js"></script>
   </head>
   <body>
     <div id="root"></div>
